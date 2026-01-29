@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>National Air Quality Command Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text-dark);
+        }
+
+        header {
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #fff;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+
+        header p {
+            margin-top: 6px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        main {
+            padding: 30px;
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .map-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-dark);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .btn i {
+            margin-right: 6px;
+        }
+
+        .btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .map-wrapper {
+            height: 520px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .map-footer {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .map-wrapper {
+                height: 380px;
+            }
+        }
+         .back-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+
+  padding: 12px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #6a5af9, #8f7cff);
+  border-radius: 30px;
+  text-decoration: none;
+
+  box-shadow: 0 10px 25px rgba(106, 90, 249, 0.3);
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.back-btn:hover {
+  transform: translateX(-6px);
+  box-shadow: 0 14px 30px rgba(106, 90, 249, 0.45);
+}
+
+.back-btn:active {
+  transform: scale(0.95);
+}
+
+    </style>
+</head>
+
+<body>
+<a href="index.html" class="back-btn">← Back</a>
+<header>
+    <h1>National Air Quality Command Map</h1>
+    <p>Real-time visualization of air quality across India</p>
+</header>
+
+<main>
+    <section id="map-section">
+        <div class="card">
+
+            <!-- Controls -->
+            <div class="map-controls">
+                <button class="btn active" id="map-btn-value" onclick="setMapView('value')">
+                    <i class="fa fa-chart-column"></i> AQI Value Map
+                </button>
+                <button class="btn" id="map-btn-heat" onclick="setMapView('heat')">
+                    <i class="fa fa-fire"></i> Heat Map View
+                </button>
+                <button class="btn" id="map-btn-sources" onclick="setMapView('sources')">
+                    <i class="fa fa-industry"></i> Pollution Sources
+                </button>
+            </div>
+
+            <!-- Map -->
+            <div id="aqi-map" class="map-wrapper"></div>
+
+            <!-- Footer -->
+            <div class="map-footer">
+                <i class="fa fa-satellite"></i>
+                <span>
+                    Visualizing real-time data from monitoring stations across India.
+                    Integrated with World Air Quality Index (WAQI).
+                </span>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    /* ==========================
+       MAP INITIALIZATION
+    ========================== */
+
+    const map = L.map('aqi-map', {
+        center: [22.9734, 78.6569], // India
+        zoom: 5,
+        minZoom: 4
+    });
+
+    // Base map
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    /* ==========================
+       SAMPLE DATA (TEST)
+    ========================== */
+
+    const stations = [
+        { name: "Delhi", lat: 28.6139, lng: 77.2090, aqi: 180 },
+        { name: "Mumbai", lat: 19.0760, lng: 72.8777, aqi: 95 },
+        { name: "Chennai", lat: 13.0827, lng: 80.2707, aqi: 72 },
+        { name: "Rameswaram", lat: 9.2881, lng: 79.3129, aqi: 45 }
+    ];
+
+    let markersLayer = L.layerGroup().addTo(map);
+
+    function getAQIColor(aqi) {
+        if (aqi <= 50) return "#00e400";
+        if (aqi <= 100) return "#92d050";
+        if (aqi <= 200) return "#ffff00";
+        if (aqi <= 300) return "#ff7e00";
+        if (aqi <= 400) return "#ff0000";
+        return "#7e0023";
+    }
+
+    function loadValueMap() {
+        markersLayer.clearLayers();
+
+        stations.forEach(station => {
+            const marker = L.circleMarker([station.lat, station.lng], {
+                radius: 10,
+                fillColor: getAQIColor(station.aqi),
+                color: "#333",
+                weight: 1,
+                fillOpacity: 0.85
+            }).bindPopup(
+                `<strong>${station.name}</strong><br>AQI: ${station.aqi}`
+            );
+
+            markersLayer.addLayer(marker);
+        });
+    }
+
+    /* ==========================
+       BUTTON HANDLER
+    ========================== */
+
+    function setMapView(view) {
+        document.querySelectorAll('.btn').forEach(btn =>
+            btn.classList.remove('active')
+        );
+        document.getElementById(`map-btn-${view}`).classList.add('active');
+
+        markersLayer.clearLayers();
+
+        if (view === 'value') {
+            loadValueMap();
+        }
+
+        if (view === 'heat') {
+            alert("Heatmap layer can be added next (leaflet-heat.js)");
+        }
+
+        if (view === 'sources') {
+            alert("Pollution source overlay can be added next");
+        }
+    }
+
+    // Initial load
+    loadValueMap();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AQI Education Module</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   
+    <style>
+        :root {
+            --gov-green: #2e7d32;
+            --text-light: #555;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+
+        .edu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .aqi-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .aqi-item {
+            display: flex;
+            gap: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #f9f9f9;
+            align-items: center;
+        }
+
+        .aqi-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .aqi-info h4 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .aqi-info p {
+            margin: 4px 0 0;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .safety-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .safety-list li {
+            background: #f2f5f8;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 12px;
+            opacity: 0.85;
+        }
+     .back-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+
+  padding: 12px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #6a5af9, #8f7cff);
+  border-radius: 30px;
+  text-decoration: none;
+
+  box-shadow: 0 10px 25px rgba(106, 90, 249, 0.3);
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.back-btn:hover {
+  transform: translateX(-6px);
+  box-shadow: 0 14px 30px rgba(106, 90, 249, 0.45);
+}
+
+.back-btn:active {
+  transform: scale(0.95);
+}
+
+
+    </style>
+</head>
+<body>
+<a href="index.html" class="back-btn">← Back</a>
+
+<!-- Education -->
+<section id="education-section">
+    <h2 class="section-title" id="edu-section-title">
+        Understanding Air Quality Index (AQI)
+    </h2>
+
+    <div class="edu-grid">
+
+        <!-- AQI Categories -->
+        <div class="card">
+            <h3 id="edu-impact-title">AQI Categories & Health Impacts</h3>
+            <div id="aqi-legend-container" class="aqi-legend">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+
+        <!-- Safety Precautions -->
+        <div class="card">
+            <h3 id="edu-safety-title">Safety Precautions</h3>
+            <ul id="safety-list" class="safety-list">
+                <!-- Filled by JS -->
+            </ul>
+
+            <!-- Replace s.png with your image -->
+            <img src="s.png" alt="Air Quality Awareness">
+        </div>
+
+    </div>
+</section>
+
+<script>
+    const AQI_DATA = [
+        {
+            level: "Good",
+            range: "0–50",
+            color: "#4CAF50",
+            impact: "Air quality is satisfactory with minimal health risk."
+        },
+        {
+            level: "Moderate",
+            range: "51–100",
+            color: "#FFEB3B",
+            impact: "Air quality is acceptable; sensitive individuals may experience mild effects."
+        },
+        {
+            level: "Unhealthy for Sensitive Groups",
+            range: "101–150",
+            color: "#FF9800",
+            impact: "Children, elderly, and people with respiratory conditions may be affected."
+        },
+        {
+            level: "Unhealthy",
+            range: "151–200",
+            color: "#F44336",
+            impact: "Everyone may begin to experience adverse health effects."
+        },
+        {
+            level: "Very Unhealthy",
+            range: "201–300",
+            color: "#8E24AA",
+            impact: "Health warnings of emergency conditions; increased risk for all groups."
+        },
+        {
+            level: "Hazardous",
+            range: "301+",
+            color: "#6D4C41",
+            impact: "Serious health effects; outdoor activity should be avoided."
+        }
+    ];
+
+    const SAFETY_TIPS = [
+        "Check daily AQI updates before planning outdoor activities.",
+        "Reduce prolonged outdoor exertion when AQI exceeds 100.",
+        "Use N95 or KN95 masks during high pollution events.",
+        "Keep windows closed and use air purifiers indoors.",
+        "Sensitive groups should follow medical advice carefully.",
+        "Follow government and health authority advisories."
+    ];
+
+    function loadAQIEducation() {
+        const legendContainer = document.getElementById("aqi-legend-container");
+        const safetyList = document.getElementById("safety-list");
+
+        AQI_DATA.forEach(item => {
+            const div = document.createElement("div");
+            div.className = "aqi-item";
+
+            div.innerHTML = `
+                <div class="aqi-color" style="background:${item.color}"></div>
+                <div class="aqi-info">
+                    <h4>${item.level} (${item.range})</h4>
+                    <p>${item.impact}</p>
+                </div>
+            `;
+            legendContainer.appendChild(div);
+        });
+
+        SAFETY_TIPS.forEach(tip => {
+            const li = document.createElement("li");
+            li.textContent = tip;
+            safetyList.appendChild(li);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", loadAQIEducation);
+</script>
+
+</body>
+</html>
